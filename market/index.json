@@ -4,6 +4,15 @@
     "en": "Workspace folder counts",
     "zh": "工作区文件夹会话计数"
   },
+  "metadata": {
+    "categories": {
+      "ui": { "title": { "en": "UI", "zh": "界面" } }
+    },
+    "labels": {
+      "sidebar": { "title": { "en": "Sidebar", "zh": "侧边栏" } },
+      "workspace": { "title": { "en": "Workspace", "zh": "工作区" } }
+    }
+  },
   "plugins": [
     {
       "name": "@leonis90/dsh-workspace-folder-counts",
@@ -30,7 +39,7 @@
           "version": "0.1.0",
           "publishTimestamp": 0,
           "source": { "type": "npm" },
-          "engines": { "dsh": ">=0.2.0-0" }
+          "engines": { "dsh": ">=0.2.0-rc.2" }
         }
       ]
     }
