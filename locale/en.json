@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Workspace folder counts",
+    "description": "Shows total, running, pending review, and unread session counts on workspace folder rows in the sidebar.",
+    "detail": "docs/DETAIL.md"
+  }
+}

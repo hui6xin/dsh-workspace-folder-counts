@@ -1,0 +1,50 @@
+name: Deploy plugin market index
+
+# 打版本 tag（如 v0.1.0）时：把图标拷进发布目录、用发布时刻填充
+# market/index.json 中的 publishTimestamp，然后部署到 GitHub Pages。
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble market site
+        run: |
+          set -euo pipefail
+          mkdir -p _site/icons
+          cp market/index.json _site/index.json
+          cp icon.svg _site/icons/icon.svg
+          # 用当前 UTC Unix 秒替换占位的 publishTimestamp: 0
+          TS=$(date -u +%s)
+          node -e "const fs=require('fs');const p='_site/index.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));for(const pl of j.plugins){for(const v of pl.versions){if(v.publishTimestamp===0)v.publishTimestamp=$TS;}}fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')"
+          echo 'Assembled _site:'; ls -R _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

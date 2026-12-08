@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-workspace-folder-counts
+      name: '@leonis90/dsh-workspace-folder-counts'

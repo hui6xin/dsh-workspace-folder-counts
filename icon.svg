@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- 文件夹底形 -->
+  <path d="M6 16a4 4 0 0 1 4-4h14l6 8h24a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V16z" fill="#2f7cf6"/>
+  <!-- 四个计数徽章：总数(灰) / 运行(绿环) / 待审核(橙) / 未读(蓝) -->
+  <rect x="11" y="38" width="12" height="9" rx="4.5" fill="#c9ced9"/>
+  <circle cx="30" cy="42.5" r="5.5" fill="none" stroke="#23a55a" stroke-width="2.4"/>
+  <rect x="38" y="38" width="9" height="9" rx="4.5" fill="#f59e0b"/>
+  <rect x="49" y="38" width="9" height="9" rx="4.5" fill="#60a5fa"/>
+</svg>

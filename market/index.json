@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Workspace folder counts",
+    "zh": "工作区文件夹会话计数"
+  },
+  "plugins": [
+    {
+      "name": "@leonis90/dsh-workspace-folder-counts",
+      "title": {
+        "en": "Workspace folder counts",
+        "zh": "工作区文件夹会话计数"
+      },
+      "description": {
+        "en": "Show total, running, pending review, and unread session counts on workspace folder rows in the sidebar.",
+        "zh": "在侧边栏工作区文件夹行上显示会话总数、运行中、待审核与未读（未处理）数。"
+      },
+      "icon": "icons/icon.svg",
+      "author": "leonis90",
+      "homepage": "https://github.com/hui6xin/dsh-workspace-folder-counts#readme",
+      "repository": {
+        "url": "https://github.com/hui6xin/dsh-workspace-folder-counts"
+      },
+      "metadata": {
+        "category": "ui",
+        "labels": ["sidebar", "workspace"]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 0,
+          "source": { "type": "npm" },
+          "engines": { "dsh": ">=0.2.0-0" }
+        }
+      ]
+    }
+  ]
+}

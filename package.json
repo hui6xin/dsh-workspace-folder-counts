@@ -1,0 +1,59 @@
+{
+  "name": "@leonis90/dsh-workspace-folder-counts",
+  "version": "0.1.0",
+  "private": false,
+  "description": "DSH web plugin: show total, running, pending-review, and unread session counts on workspace folder rows in the sidebar.",
+  "license": "MIT",
+  "author": "leonis90",
+  "homepage": "https://github.com/hui6xin/dsh-workspace-folder-counts#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hui6xin/dsh-workspace-folder-counts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hui6xin/dsh-workspace-folder-counts/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "sidebar",
+    "workspace",
+    "session-count"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs/*.md",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "dsh": ">=0.2.0-rc.2"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-api-workspace-controller"
+      ]
+    }
+  }
+}
