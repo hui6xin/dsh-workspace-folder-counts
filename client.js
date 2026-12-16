@@ -29,7 +29,8 @@
  *   侧边栏只给「会话行」开放了装饰插槽（sidebar.workspaces.session.row.*），
  *   「工作区文件夹标题行」没有任何插槽。因此本组件挂载到常驻的 shell.overlay，
  *   React 只负责订阅数据（render 返回 null），再通过 MutationObserver 把徽章
- *   注入到文件夹行 DOM（div.projectRow[data-row-key="workspace:<id>"]）。
+ *   注入到文件夹行 DOM（[data-row-key="workspace:<id>"]，0.2.2 起类名哈希格式
+ *   变更，故只用稳定的 data-row-key 属性锚点，不依赖 .projectRow 类名）。
  *
  * 关键实现注意（详见 docs/DEV.md）：
  *   1. useSyncExternalStore 的 getSnapshot 必须用闭包包一层以绑定 this，
@@ -99,8 +100,11 @@ window.__ModuleLoader__.load({
         // 文件夹下一个会话都没有时：仅余的总数胶囊淡化
         '.' + BADGE_CLASS + '[data-total="0"]{opacity:.45;}',
 
-        // 让文件夹标题文本收缩到内容宽度，徽章贴在标题右侧；行操作按钮仍靠右
-        '.projectRow:has(.' + BADGE_CLASS + ') [class*="projectText"]{flex:0 1 auto;}',
+        // 让文件夹标题文本收缩到内容宽度，徽章贴在标题右侧；行操作按钮仍靠右。
+        // 用 [data-row-key^="workspace:"] 属性锚点，不依赖 CSS Module 类名——
+        // 0.2.2-rc.2 起类名哈希格式由 _projectRow_<hash> 变为 <hash>_projectRow，
+        // 裸 .projectRow 已失效；data-row-key 属性跨版本稳定。
+        '[data-row-key^="workspace:"]:has(.' + BADGE_CLASS + ') [class*="projectText"]{flex:0 1 auto;}',
         '.' + BADGE_CLASS + '{margin-right:auto;}',
 
         // 浮层是 id="wfc-pop" 的元素，ID 选择器必须用 '#'（误用 '.' 会匹配不到、
@@ -353,7 +357,11 @@ window.__ModuleLoader__.load({
     return {
       // 注意：这里是 cordis「服务名」注入；package.json 的 dsh.client.inject
       // 则是「插件包名」依赖边，两者不同，勿混淆（见 docs/DEV.md）。
-      inject: ['slots', 'uiSession', 'workspaces'],
+      // 'uiSession.sessionStatus'：0.2.2-rc.2 起会话状态表从 ui-session 拆为
+      // 独立服务（承载于 @deepseek-ai/dsh-client-ui-session-status 包）。
+      // 不显式 inject 就读取 ctx.uiSession.sessionStatus 会抛
+      // `cannot get property "uiSession.sessionStatus" without inject`。
+      inject: ['slots', 'uiSession', 'uiSession.sessionStatus', 'workspaces'],
       apply(ctx) {
         CountsBridge.ctx = ctx
         ctx.slots.inject('shell.overlay', function () {
