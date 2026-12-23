@@ -205,8 +205,13 @@ window.__ModuleLoader__.load({
     }
 
     // 由每个文件夹的 sessionIds + 全局状态 Map，聚合出每文件夹的四项计数
-    function computeStats(wsSnap, statusSnap) {
+    // 注意：sessionList.byId[id].blank === true 表示这是「未选择的新会话占位行」，
+    //       并非真实会话；侧边栏本身也只渲染当前选中的那一个空白行。为和内置
+    //       侧边栏口径一致，这里把所有 blank 会话都从总数里剔除——这正是
+    //       默认工作区「明明没对话却显示 1」的根因。
+    function computeStats(wsSnap, statusSnap, sessionList) {
       var archived = new Set(wsSnap.archivedSessionIds || [])
+      var byId = (sessionList && sessionList.byId) || {}
       var out = {}
       for (var i = 0; i < wsSnap.items.length; i++) {
         var w = wsSnap.items[i]
@@ -215,6 +220,8 @@ window.__ModuleLoader__.load({
         for (var j = 0; j < ids.length; j++) {
           var id = ids[j]
           if (archived.has(id)) continue // 归档会话不计入，和内置列表口径一致
+          var row = byId[id]
+          if (row && row.blank === true) continue // 空新会话占位行不算真实会话
           total++
           var st = statusSnap.get(id)
           if (st) {
@@ -258,13 +265,17 @@ window.__ModuleLoader__.load({
       var ctx = CountsBridge.ctx
       var workspacesStore = ctx.get('workspaces').list
       var statusStore = ctx.uiSession.sessionStatus
+      var sessionsStore = ctx.sessions.list
 
       var wsSnap = React.useSyncExternalStore(subscribeStore(workspacesStore), snapshotOf(workspacesStore))
       var statusSnap = React.useSyncExternalStore(subscribeStore(statusStore), snapshotOf(statusStore))
+      // ctx.sessions 暴露的 list 是 ClientSessionListState：{ ids, byId: { [id]: { blank, ... } }, phase, ... }
+      // 用它判断每行是否为「新会话占位」(blank=true)，避免把占位行计入总数。
+      var sessionListSnap = React.useSyncExternalStore(subscribeStore(sessionsStore), snapshotOf(sessionsStore))
 
       var stats = React.useMemo(
-        function () { return computeStats(wsSnap, statusSnap) },
-        [wsSnap, statusSnap],
+        function () { return computeStats(wsSnap, statusSnap, sessionListSnap) },
+        [wsSnap, statusSnap, sessionListSnap],
       )
 
       React.useEffect(function () {
@@ -359,9 +370,11 @@ window.__ModuleLoader__.load({
       // 则是「插件包名」依赖边，两者不同，勿混淆（见 docs/DEV.md）。
       // 'uiSession.sessionStatus'：0.2.2-rc.2 起会话状态表从 ui-session 拆为
       // 独立服务（承载于 @deepseek-ai/dsh-client-ui-session-status 包）。
+      // 'sessions'：客户端会话控制器（@deepseek-ai/dsh-api-session-controller），
+      // 其 .list 快照的 byId[id].blank 用于识别「新会话占位行」并从总数中剔除。
       // 不显式 inject 就读取 ctx.uiSession.sessionStatus 会抛
       // `cannot get property "uiSession.sessionStatus" without inject`。
-      inject: ['slots', 'uiSession', 'uiSession.sessionStatus', 'workspaces'],
+      inject: ['slots', 'sessions', 'uiSession', 'uiSession.sessionStatus', 'workspaces'],
       apply(ctx) {
         CountsBridge.ctx = ctx
         ctx.slots.inject('shell.overlay', function () {
