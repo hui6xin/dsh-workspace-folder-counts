@@ -37,13 +37,13 @@
       "versions": [
         {
           "version": "0.1.0",
-          "publishTimestamp": 0,
+          "publishTimestamp": 1798110000,
           "source": { "type": "npm" },
           "engines": { "dsh": ">=0.2.2-rc.2" }
         },
         {
           "version": "0.1.1",
-          "publishTimestamp": 0,
+          "publishTimestamp": 1798111019,
           "source": { "type": "npm" },
           "engines": { "dsh": ">=0.2.2-rc.2" }
         }
